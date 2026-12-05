@@ -4,7 +4,7 @@
 # Proprietary and confidential. Unauthorized copying is prohibited.
 
 name: fogpanther
-version: '0.9.0'
+version: '0.9.1'
 title: Fog Panther
 summary: Professional raster graphics editor for digital artists and photographers
 description: |
@@ -48,12 +48,26 @@ apps:
     command: bin/fogpanther
     desktop: share/applications/com.fogpanther.FogPanther.desktop
     common-id: com.fogpanther.FogPanther
+    # The application's own name on the session bus, which GTK claims at
+    # startup to keep one instance: without this slot AppArmor refused it
+    # ("not allowed to own the service com.fogpanther.FogPanther due to
+    # AppArmor policy", a user's report, 2026-11-28) and the app exited.
+    # (Since then the app also falls back to a non-unique instance when the
+    # name is refused.)
+    slots:
+      - fogpanther-dbus
     plugs:
       - home
       - removable-media
       - cups
       - network    # Was for the trial server (removed; licenses verify offline). Kept until
                    # nothing else is confirmed to need it -- dropping a plug is a store change.
+
+slots:
+  fogpanther-dbus:
+    interface: dbus
+    bus: session
+    name: com.fogpanther.FogPanther
 
 parts:
   fogpanther:
@@ -69,7 +83,7 @@ parts:
         *)       echo "Unsupported architecture: $CRAFT_ARCH_BUILD_FOR"; exit 1 ;;
       esac
       # Update version and revision here when releasing
-      URL="https://www.fogpanther.com/releases/fogpanther-0.9.0-1-snap-${ARCH}.tar.xz"
+      URL="https://www.fogpanther.com/releases/fogpanther-0.9.1-1-snap-${ARCH}.tar.xz"
       curl -fSL "$URL" -o source.tar.xz
       tar xf source.tar.xz --strip-components=1
       rm source.tar.xz
